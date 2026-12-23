@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Projects{% endblock %}
+{% block content %}<div class="row"><h1 style="flex:1">Projects</h1>
+{% if me.role in ('freelancer','admin') %}<a class="btn gold" href="{{ url_for('project_new') }}">+ New project</a>{% endif %}</div>
+<div class="card"><input id="project-search" placeholder="Search projects...">
+{% include "_project_table.html" %}</div>{% endblock %}

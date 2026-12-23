@@ -1,0 +1,11 @@
+<table id="project-table"><thead><tr><th>Project</th><th>Client</th><th>Budget</th>
+<th>Deadline</th><th>Status</th><th>Progress</th></tr></thead><tbody>
+{% for p in projects %}<tr class="{{ 'overdue-row' if p.overdue }}">
+<td><a href="{{ url_for('project_detail', project_id=p.id) }}"><b>{{ p.title }}</b></a>
+{% if p.overdue %} <span class="badge overdue">Overdue</span>{% endif %}</td>
+<td>{{ p.client_name }}</td><td>{{ p.budget|money }}</td><td>{{ p.deadline or '-' }}</td>
+<td><span class="badge {{ p.status|lower|replace(' ','') }}">{{ p.status }}</span></td>
+<td><div class="progress"><div style="width:{{ p.progress }}%"></div></div>
+<span class="muted">{{ p.progress }}% ({{ p.task_done }}/{{ p.task_total }} tasks)</span></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No projects yet.</td></tr>{% endfor %}
+</tbody></table>

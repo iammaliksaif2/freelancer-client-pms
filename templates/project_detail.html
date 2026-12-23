@@ -1,0 +1,67 @@
+{% extends "base.html" %}{% block title %}{{ project.title }}{% endblock %}
+{% block content %}<h1>{{ project.title }}
+{% if project.overdue %}<span class="badge overdue">Overdue</span>{% endif %}</h1>
+<div class="card"><p>{{ project.description or 'No description.' }}</p>
+<p><b>Client:</b> {{ project.client_name }} &middot; <b>Freelancer:</b> {{ project.freelancer_name }}
+&middot; <b>Budget:</b> {{ project.budget|money }} &middot; <b>Deadline:</b> {{ project.deadline or '-' }}
+&middot; <span class="badge">{{ project.status }}</span></p>
+<div class="progress" style="height:16px"><div style="width:{{ project.progress }}%"></div></div>
+<p class="muted">Progress: {{ project.progress }}% &mdash; {{ project.task_done }} of {{ project.task_total }} tasks done (auto-calculated)</p>
+{% if me.role in ('freelancer','admin') %}<div class="row">
+<form class="inline" method="post" action="{{ url_for('project_status', project_id=project.id) }}">
+<select name="status" style="width:auto;display:inline-block">{% for s in project_statuses %}
+<option {{ 'selected' if project.status == s }}>{{ s }}</option>{% endfor %}</select>
+<button class="btn small">Update status</button></form>
+<a class="btn small ghost" href="{{ url_for('project_edit', project_id=project.id) }}">Edit</a>
+<form class="inline" method="post" data-confirm="Delete this project with all tasks, invoices and messages?"
+ action="{{ url_for('project_delete', project_id=project.id) }}">
+<button class="btn small danger">Delete project</button></form></div>{% endif %}</div>
+
+<div class="card"><h2>Tasks</h2>
+<table><thead><tr><th>Task</th><th>Assigned to</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>
+{% for t in tasks %}<tr><td><b>{{ t.title }}</b>{% if t.description %}<br><span class="muted">{{ t.description }}</span>{% endif %}</td>
+<td>{{ t.assignee_name or '-' }}</td><td>{{ t.due_date or '-' }}</td>
+<td><span class="badge {{ t.status|lower|replace(' ','') }}">{{ t.status }}</span></td>
+<td><form class="inline" method="post" action="{{ url_for('task_status', task_id=t.id) }}">
+<select name="status" style="width:auto;display:inline-block;margin:0">{% for s in task_statuses %}
+<option {{ 'selected' if t.status == s }}>{{ s }}</option>{% endfor %}</select>
+<button class="btn small ghost">Set</button></form>
+{% if me.role in ('freelancer','admin') %}
+<form class="inline" method="post" data-confirm="Delete this task?" action="{{ url_for('task_delete', task_id=t.id) }}">
+<button class="btn small danger">Delete</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No tasks yet.</td></tr>{% endfor %}</tbody></table>
+{% if me.role in ('freelancer','admin') %}
+<form method="post" action="{{ url_for('task_add', project_id=project.id) }}" style="margin-top:16px">
+<div class="row"><input name="title" placeholder="New task title" required style="flex:2">
+<select name="assignee_id" style="flex:1">{% for m in members %}
+<option value="{{ m.id }}">{{ m.full_name }} ({{ m.role }})</option>{% endfor %}</select>
+<input name="due_date" type="date" style="flex:1">
+<button class="btn">Add task</button></div></form>{% endif %}</div>
+
+<div class="card"><h2>Invoices</h2>
+<table><thead><tr><th>Invoice</th><th>Amount</th><th>Due date</th><th>Status</th><th></th></tr></thead><tbody>
+{% for i in invoices %}<tr class="{{ 'overdue-row' if i.status=='Unpaid' and i.due_date and i.due_date < today }}">
+<td>{{ i.invoice_no }}</td><td>{{ i.amount|money }}</td><td>{{ i.due_date or '-' }}</td>
+<td><span class="badge {{ i.status|lower }}">{{ i.status }}</span>
+{% if i.status=='Unpaid' and i.due_date and i.due_date < today %} <span class="badge overdue">Overdue</span>{% endif %}
+{% if i.paid_at %}<span class="muted">on {{ i.paid_at }}</span>{% endif %}</td>
+<td>{% if me.role in ('freelancer','admin') %}
+{% if i.status == 'Unpaid' %}<form class="inline" method="post" action="{{ url_for('invoice_pay', invoice_id=i.id) }}">
+<button class="btn small gold">Mark paid</button></form>{% endif %}
+<form class="inline" method="post" data-confirm="Delete this invoice?" action="{{ url_for('invoice_delete', invoice_id=i.id) }}">
+<button class="btn small danger">Delete</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No invoices yet.</td></tr>{% endfor %}</tbody></table>
+{% if me.role in ('freelancer','admin') %}
+<form method="post" action="{{ url_for('invoice_add', project_id=project.id) }}" style="margin-top:16px">
+<div class="row"><input name="amount" type="number" min="1" step="any" placeholder="Amount (PKR)" required style="flex:1">
+<input name="due_date" type="date" style="flex:1"><button class="btn">Create invoice</button></div></form>{% endif %}</div>
+
+<div class="card" id="messages"><h2>Messages</h2>
+{% for m in messages %}<div class="msg {{ 'mine' if m.sender_id == me.id }}">
+<b>{{ m.sender_name }}</b> <span class="badge">{{ m.sender_role }}</span>
+<span class="muted">{{ m.created_at }}</span><br>{{ m.body }}</div>
+{% else %}<p class="muted">No messages yet. Start the conversation below.</p>{% endfor %}
+<form method="post" action="{{ url_for('message_add', project_id=project.id) }}">
+<textarea name="body" rows="2" placeholder="Write a message..." required></textarea>
+<button class="btn">Send message</button></form></div>
+{% endblock %}

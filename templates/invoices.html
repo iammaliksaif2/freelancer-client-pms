@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Invoices{% endblock %}
+{% block content %}<h1>Invoices</h1>
+<div class="grid">
+<div class="stat green"><div class="num">{{ totals.paid|money }}</div><div class="lbl">Total paid</div></div>
+<div class="stat gold"><div class="num">{{ totals.unpaid|money }}</div><div class="lbl">Total unpaid</div></div>
+<div class="stat red"><div class="num">{{ totals.overdue }}</div><div class="lbl">Overdue invoices</div></div>
+</div>
+<div class="card"><a class="btn ghost" href="{{ url_for('export_invoices') }}">Export invoices CSV</a>
+<table style="margin-top:14px"><thead><tr><th>Invoice</th><th>Project</th><th>Amount</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>
+{% for i in invoices %}<tr class="{{ 'overdue-row' if i.status=='Unpaid' and i.due_date and i.due_date < today }}">
+<td>{{ i.invoice_no }}</td>
+<td><a href="{{ url_for('project_detail', project_id=i.project_id) }}">{{ i.project_title }}</a></td>
+<td>{{ i.amount|money }}</td><td>{{ i.due_date or '-' }}</td>
+<td><span class="badge {{ i.status|lower }}">{{ i.status }}</span>
+{% if i.status=='Unpaid' and i.due_date and i.due_date < today %} <span class="badge overdue">Overdue</span>{% endif %}</td>
+<td>{% if me.role in ('freelancer','admin') and i.status == 'Unpaid' %}
+<form class="inline" method="post" action="{{ url_for('invoice_pay', invoice_id=i.id) }}">
+<button class="btn small gold">Mark paid</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No invoices yet.</td></tr>{% endfor %}
+</tbody></table></div>{% endblock %}

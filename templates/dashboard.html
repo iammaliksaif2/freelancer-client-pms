@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}<h1>Dashboard</h1>
+<div class="grid">
+ <div class="stat"><div class="num">{{ stats.projects }}</div><div class="lbl">Total projects</div></div>
+ <div class="stat gold"><div class="num">{{ stats.active }}</div><div class="lbl">In progress</div></div>
+ <div class="stat green"><div class="num">{{ stats.completed }}</div><div class="lbl">Completed</div></div>
+ <div class="stat green"><div class="num">{{ stats.earned|money }}</div><div class="lbl">Earnings received (paid invoices)</div></div>
+ <div class="stat gold"><div class="num">{{ stats.pending|money }}</div><div class="lbl">Pending payments (unpaid)</div></div>
+ <div class="stat"><div class="num">{{ stats.total_budget|money }}</div><div class="lbl">Total project budget</div></div>
+</div>
+{% if stats.overdue_projects or stats.overdue_invoices %}
+<div class="card" style="border-left:5px solid #c0392b"><h2>&#9888; Needs attention</h2>
+{% for p in stats.overdue_projects %}<p><span class="badge overdue">Overdue project</span>
+ <a href="{{ url_for('project_detail', project_id=p.id) }}">{{ p.title }}</a> &mdash; deadline {{ p.deadline }}</p>{% endfor %}
+{% for i in stats.overdue_invoices %}<p><span class="badge overdue">Overdue invoice</span>
+ {{ i.invoice_no }} &mdash; {{ i.amount|money }}, due {{ i.due_date }}</p>{% endfor %}
+</div>{% endif %}
+<div class="card"><div class="row"><h2 style="flex:1">Recent projects</h2>
+{% if me.role in ('freelancer','admin') %}<a class="btn gold" href="{{ url_for('project_new') }}">+ New project</a>{% endif %}
+<a class="btn ghost" href="{{ url_for('export_projects') }}">Export projects CSV</a>
+<a class="btn ghost" href="{{ url_for('export_invoices') }}">Export invoices CSV</a></div>
+{% include "_project_table.html" %}</div>{% endblock %}

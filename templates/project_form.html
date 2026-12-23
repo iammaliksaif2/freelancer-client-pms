@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}{{ 'Edit' if project else 'New' }} project{% endblock %}
+{% block content %}<div class="card" style="max-width:640px"><h1>{{ 'Edit project' if project else 'New project' }}</h1>
+<form method="post">
+<label>Title</label><input name="title" required value="{{ project.title if project else '' }}">
+<label>Description</label><textarea name="description" rows="3">{{ project.description if project else '' }}</textarea>
+{% if not project %}<label>Client</label><select name="client_id" required>
+{% for c in clients %}<option value="{{ c.id }}">{{ c.full_name }} ({{ c.username }})</option>{% endfor %}</select>
+{% if me.role == 'admin' %}<label>Freelancer</label><select name="freelancer_id">
+{% for f in freelancers %}<option value="{{ f.id }}">{{ f.full_name }}</option>{% endfor %}</select>{% endif %}{% endif %}
+<label>Budget (PKR)</label><input name="budget" type="number" min="0" step="any" required value="{{ project.budget if project else '' }}">
+<label>Deadline</label><input name="deadline" type="date" value="{{ project.deadline if project and project.deadline else '' }}">
+<label>Status</label><select name="status">{% for s in statuses %}
+<option {{ 'selected' if project and project.status == s }}>{{ s }}</option>{% endfor %}</select>
+<button class="btn">{{ 'Save changes' if project else 'Create project' }}</button>
+<a class="btn ghost" href="{{ url_for('projects') }}">Cancel</a></form></div>{% endblock %}

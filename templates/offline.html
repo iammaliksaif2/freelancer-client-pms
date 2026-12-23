@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Offline - Freelancer PMS{% endblock %}
+{% block content %}
+<div class="card auth" style="text-align:center">
+  <h1>You are offline</h1>
+  <p>The Freelancer PMS server could not be reached.</p>
+  <p class="muted">Make sure the app is running (<code>python app.py</code>) and your
+  phone is on the same Wi-Fi as the computer, then try again.</p>
+  <p><a class="btn gold" href="/">Retry</a></p>
+</div>
+{% endblock %}
